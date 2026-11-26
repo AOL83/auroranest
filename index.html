@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  <title>TerenceOS | Aurora Evolution A002</title>
+  <title>TerenceOS | Aurora Evolution A006</title>
   <style>
     /* ========== YOUR EXISTING STYLES (unchanged) ========== */
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -404,6 +404,7 @@
       <div class="vm-tabs" id="vmTabs">
         <button class="vm-tab active" data-tool="alpine">🐚 Alpine</button>
         <button class="vm-tab" data-tool="debian">📀 Debian</button>
+        <button class="vm-tab" data-tool="archlinux">🌐 Arch Linux / Firefox</button>
         <button class="vm-tab" data-tool="win98">🪟 Win98</button>
         <button class="vm-tab" data-tool="freedos">💾 FreeDOS</button>
         <button class="vm-tab" data-tool="kolibri">🌀 KolibriOS</button>
@@ -780,7 +781,8 @@
   const toolUrls = {
     alpine: 'https://copy.sh/v86/?profile=alpine',
     debian: 'https://webvm.io/?autostart=true',
-    win98: 'https://copy.sh/v86/?profile=windows98',
+    archlinux: 'https://copy.sh/v86/?profile=archlinux&relay_url=wisps%3A%2F%2Fwisp.mercurywork.shop%2Fv86%2F&m=1024',
+    win98: 'https://copy.sh/v86/?profile=windows98&relay_url=wisps%3A%2F%2Fwisp.mercurywork.shop%2Fv86%2F',
     freedos: 'https://copy.sh/v86/?profile=freedos',
     kolibri: 'https://copy.sh/v86/?profile=kolibrios',
     jupyter: 'https://jupyterlite.github.io/demo/repl/index.html?kernel=python&toolbar=1',
@@ -797,7 +799,9 @@
       document.getElementById('simLog').innerHTML += `<div>⚠️ ${toolId} requires self‑hosting.</div>`;
       return;
     }
-    vmIframe.src = '';
+    if (vmIframe.getAttribute('src') === url) return;
+    if (['archlinux','win98'].includes(toolId) && !confirm('This guest uses an upstream public network relay. Do not enter passwords or sensitive data. Start guest?')) { tabButtons.forEach(b=>b.classList.toggle('active', b.dataset.tool === vmIframe.dataset.activeTool)); return; }
+    vmIframe.dataset.activeTool = toolId;
     vmIframe.src = url;
   }
   tabButtons.forEach(btn => {
@@ -1670,54 +1674,30 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script>
 
 <script>
-/* A004: explicit guest networking and modern host web access */
+/* A006: v86 guest networking — no external Google shortcut */
 (function(){
-function boot(){
-for(const id of ["vmFrame","controlVmFrame"]){
- const f=document.getElementById(id),bar=document.getElementById(id+"-a003");
- if(!f||!bar||document.getElementById(id+"-network"))continue;
- const box=document.createElement("div");box.id=id+"-network";box.className="a003-vm-toolbar";
- const note=document.createElement("p");note.style.cssText="flex-basis:100%;margin:0;color:#cbd5e1;font-size:14px";note.textContent="Guest networking is unverified. Windows 98 cannot reliably render modern HTTPS sites. Host Google opens outside the guest.";
- const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.className="fullscreen-btn";b.textContent=label;b.onclick=fn;box.append(b)};
- const input=document.createElement("input");input.type="search";input.placeholder="Search Google (host browser)";input.setAttribute("aria-label","Google search query");
- const search=()=>{const u=new URL("https://www.google.com/search");u.searchParams.set("q",input.value);window.open(input.value.trim()?u.href:"https://www.google.com/","_blank","noopener,noreferrer")};
- input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();search()}});
- box.append(input);add("Google — modern web",search);
- const relay=document.createElement("input");relay.type="url";relay.placeholder="wss://your-private-relay/";relay.setAttribute("aria-label","Private v86 relay URL");box.append(relay);
- function connect(mode){try{const u=new URL(f.src);if(u.origin!=="https://copy.sh"||!u.pathname.startsWith("/v86/"))throw Error("Select a v86 guest first.");if(!confirm("Restart guest with "+mode+" networking? Save guest state first. A public relay can observe unencrypted traffic; never send credentials."))return;u.searchParams.set("relay_url",mode);f.src=u.href;note.textContent="Requested guest backend: "+mode+". Connection not verified. Test http://neverssl.com inside guest; modern HTTPS may still fail."}catch(e){note.textContent=e.message}}
- add("Public relay — test",()=>connect("wss://relay.widgetry.org/"));
- add("Private relay",()=>{try{const u=new URL(relay.value);if(!["wss:","wisps:"].includes(u.protocol)||u.username||u.password||u.hash)throw Error("Enter a secure relay URL without credentials.");connect(u.href)}catch(e){note.textContent=e.message}});
- add("Isolated guest network",()=>connect("inbrowser"));
- box.append(note);bar.after(box);
-}
-}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
-})();
-</script>
-
-<script>
-/* A005: actual internal Firefox desktop, local runtime only */
-(function(){
-function boot(){
-for(const id of ["vmFrame","controlVmFrame"]){
- const f=document.getElementById(id),bar=document.getElementById(id+"-a003");
- if(!f||!bar||document.getElementById(id+"-firefox"))continue;
- const b=document.createElement("button");b.type="button";b.id=id+"-firefox";b.className="fullscreen-btn";b.textContent="🌐 Internal Firefox";
- const status=document.createElement("span");status.setAttribute("role","status");status.style.color="#cbd5e1";
- b.onclick=()=>{
- if(!["localhost","127.0.0.1"].includes(location.hostname)||location.port!=="8766"){
- status.textContent="Internal Firefox requires the local TerenceOS runtime. See BROWSER-RUNTIME.md in the repository. No external browser tab opened.";return;
+ const WISP="wisps://wisp.mercurywork.shop/v86/", RELAY="wss://relay.widgetry.org/";
+ function buildURL(src,mode){const u=new URL(src,location.href);if(u.origin!=="https://copy.sh"||!u.pathname.startsWith("/v86/"))throw Error("Choose a v86 guest first.");u.searchParams.set("relay_url",mode);return u.href;}
+ function boot(){
+ for(const id of ["vmFrame","controlVmFrame"]){
+ const f=document.getElementById(id),bar=document.getElementById(id+"-a003");if(!f||!bar)continue;
+ const box=document.createElement("div");box.className="a003-vm-toolbar";box.id=id+"-network";
+ const note=document.createElement("p");note.setAttribute("role","status");note.style.cssText="flex-basis:100%;color:#e2e8f0;font-size:15px";
+ const info=()=>{let u=new URL(f.src,location.href);let profile=u.searchParams.get("profile");note.textContent=profile==="windows98"?"Windows 98: after boot, double-click networking.bat on the guest desktop, then test http://neverssl.com in Internet Explorer. Modern Google HTTPS may not work in IE5.":profile==="archlinux"?"Arch Linux: start the graphical desktop (startx if at a shell), then launch Firefox from its menu or terminal. Enter https://www.google.com inside Firefox. Guest connectivity is not yet verified.":"Choose a v86 guest and a network backend. Public relays are third-party services; do not use sensitive data.";};
+ const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.className="fullscreen-btn";b.textContent=label;b.onclick=()=>{try{fn()}catch(e){note.textContent=e.message}};box.append(b)};
+ const input=document.createElement("input");input.type="url";input.className="url-input";input.placeholder="wss://your-private-relay/";input.setAttribute("aria-label","Private v86 relay");
+ function connect(mode){const url=buildURL(f.src,mode);if(!confirm("Restart guest with selected networking backend? Save guest state first. Public relays are not trusted for private data."))return;f.src=url;note.textContent="Guest networking requested; not verified.";}
+ add("WISP internet",()=>connect(WISP));add("Public Ethernet relay",()=>connect(RELAY));add("Browser fetch (HTTP / CORS limited)",()=>connect("fetch"));add("Isolated guest network",()=>connect("inbrowser"));
+ box.append(input);add("Private relay",()=>{const u=new URL(input.value);if(!["wss:","wisps:"].includes(u.protocol)||u.username||u.password||u.hash)throw Error("Use a secure relay URL without embedded credentials.");connect(u.href)});
+ box.append(note);bar.after(box);f.addEventListener("load",info);info();
  }
- f.src="/browser/vnc.html?autoconnect=1&resize=scale&path=websockify";
- status.textContent="Connecting to local Linux Firefox desktop…";
- };
- bar.append(b,status);
- const network=document.getElementById(id+"-network");
- if(network){const old=[...network.querySelectorAll("button")].find(x=>x.textContent==="Google — modern web");if(old){old.textContent="Google — external host shortcut";old.title="Not part of the virtual computer";}}
-}
-}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
 </body>
 </html>
+
+
+
+
