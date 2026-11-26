@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  <title>TerenceOS | Aurora Evolution A007</title>
+  <title>TerenceOS | Aurora Evolution A008 candidate</title>
   <style>
     /* ========== YOUR EXISTING STYLES (unchanged) ========== */
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -402,6 +402,7 @@
   <div id="metacomp" class="page">
     <div class="meta-computer">
       <div class="vm-tabs" id="vmTabs">
+        <button class="vm-tab" data-tool="directmachine">♆ Direct Machine A008</button>
         <button class="vm-tab active" data-tool="alpine">🐚 Alpine</button>
         <button class="vm-tab" data-tool="debian">📀 Debian</button>
         <button class="vm-tab" data-tool="archlinux">🌐 Arch Linux / Firefox</button>
@@ -779,6 +780,7 @@
   const vmIframe = document.getElementById('vmFrame');
   const tabButtons = document.querySelectorAll('#metacomp .vm-tab');
   const toolUrls = {
+    directmachine: "./machine.html",
     alpine: 'https://copy.sh/v86/?profile=alpine',
     debian: 'https://webvm.io/?autostart=true',
     archlinux: 'https://copy.sh/v86/?profile=archlinux-boot&relay_url=wisps%3A%2F%2Fwisp.mercurywork.shop%2Fv86%2F&m=1024',
