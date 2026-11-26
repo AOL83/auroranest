@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>TerenceOS | Aurora Evolution</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --background: #050b14;
+    --panel: #101e30;
+    --gold: #d4af37;
+    --emerald: #34d399;
+    --blue: #60a5fa;
+    --text: #edf5ff;
+    --muted: #a8b9ce;
+    --border: #293c50;
+    --danger: #f87171;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(
+        ellipse at top right,
+        #142b3e,
+        var(--background) 65%
+    );
+    color: var(--text);
+    font: 17px/1.6 system-ui, sans-serif;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 24px;
+    background: #091321;
+    border-bottom: 1px solid var(--gold);
+}
+
+.brand {
+    font-size: clamp(25px, 4vw, 36px);
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--gold);
+}
+
+.brand small {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--emerald);
+}
+
+.status {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--gold);
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    min-height: 85vh;
+}
+
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 18px;
+    border-right: 1px solid var(--border);
+    background: #091321;
+}
+
+button, input, textarea, select {
+    font: inherit;
+}
+
+button, .launch {
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #14263a;
+    color: var(--text);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+button:hover, .launch:hover,
+button[aria-current="page"] {
+    color: var(--gold);
+    border-color: var(--gold);
+}
+
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--emerald);
+    outline-offset: 3px;
+}
+
+nav button {
+    text-align: left;
+    background: transparent;
+    border-color: transparent;
+}
+
+main {
+    padding: clamp(18px, 4vw, 48px);
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.eyebrow {
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 3px;
+}
+
+h1 {
+    font-size: clamp(30px, 5vw, 52px);
+    margin: 8px 0;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 21px;
+}
+
+p {
+    color: var(--muted);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 16px;
+    margin: 22px 0;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.panel, .metric {
+    background: linear-gradient(
+        145deg, #14253a, #0c1726
+    );
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.panel {
+    margin-bottom: 16px;
+}
+
+.grid .panel {
+    margin: 0;
+}
+
+.metric span {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.metric strong {
+    display: block;
+    color: var(--emerald);
+    font-size: 24px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.warning {
+    border-left: 3px solid var(--gold);
+    background: #252216;
+    padding: 12px 16px;
+    color: #f4dda0;
+    border-radius: 6px;
+}
+
+pre {
+    background: #050b14;
+    color: var(--emerald);
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 340px;
+    overflow: auto;
+}
+
+input, textarea, select {
+    background: #080f19;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    max-width: 100%;
+}
+
+textarea {
+    width: 100%;
+    min-height: 180px;
+}
+
+video {
+    width: 100%;
+    max-height: 500px;
+}
+
+.periods {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.period {
+    background: #101e30;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-align: center;
+    padding: 16px 5px;
+}
+
+.period.restricted {
+    background: #10382e;
+    border-color: var(--emerald);
+}
+
+.period.normal {
+    background: #183451;
+    border-color: var(--blue);
+}
+
+.period strong {
+    display: block;
+    font-size: 25px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media (max-width: 780px) {
+    .layout {
+        display: block;
+    }
+
+    nav {
+        flex-direction: row;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--border);
+    }
+
+    nav button {
+        white-space: nowrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        ♆ TERENCEOS
+        <small>AURORA EVOLUTION · PROJECT ZERO</small>
+    </div>
+    <div class="status" id="connection">
+        BROWSER LABORATORY · SIMULATION
+    </div>
+</header>
+
+<div class="layout">
+
+    <nav id="navigation" aria-label="Computing modules"></nav>
+
+    <main>
+        <div class="eyebrow">
+            INTELLIGENCE / SOVEREIGNTY / CONTINUITY
+        </div>
+
+        <h1 id="heading">Aurora Shell</h1>
+        <p id="description"></p>
+
+        <div class="warning">
+            GitHub Pages edition: simulated authority only.
+            No independent witness, hardware control or
+            authenticated SCX backend is connected.
+        </div>
+
+        <section class="metrics" id="metrics"
+                 aria-label="System status"></section>
+
+        <section id="workspace"></section>
+
+        <section class="panel">
+            <h2>SCX Watchtower — Activity Monitor</h2>
+            <pre id="activity" role="log"
+                 aria-live="polite">Initialising...</pre>
+        </section>
+    </main>
+
+</div>
+
+<footer>
+    <strong>TERENCEOS — AURORA EVOLUTION</strong>
+    <p>Powered by Project ZERO · WaterFallsLT</p>
+    <p>Technology is only as good as the peace it enables.</p>
+    <p>Experimental computing environment · V012 unchanged</p>
+</footer>
+
+<script>
+"use strict";
+
+/* =========================================================
+   TERENCEOS
+   Aurora Evolution — GitHub Pages Edition
+   WaterFallsLT / CodeStrategySolutions
+
+   Browser simulation only.
+   This is NOT the frozen Project ZERO V012 backend.
+   ========================================================= */
+
+/* 01. AURORA SHELL */
+
+const $ = id => document.getElementById(id);
+
+function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+}
+
+const modules = {
+    "Aurora Shell": "Central sovereign computing workspace.",
+    "Meta-Computer": "External virtual computing environments.",
+    "Control Spine": "Simulated operational authority requests.",
+    "SCX Authority": "Experimental constitutional policy laboratory.",
+    "Harness Core": "Restricted execution boundary. Hardware disconnected.",
+    "Temporal Mirror": "Historical continuity and receipt replay.",
+    "PolyGlyph": "Experimental information architecture utilities.",
+    "Aurora Bridge-IT": "Distributed communications integration boundary.",
+    "Sovereign Ark": "Evidence preservation and reconstruction planning.",
+    "Model C": "Human-reviewed intelligence and operational proposals.",
+    "Fluid Lab": "Computational workflow design.",
+    "VS Code Nest": "Development and source-code workspace.",
+    "Mining Lab": "Local computational experiments.",
+    "Real Flipper": "External device integration boundary.",
+    "Widgets Hub": "Local computing utilities.",
+    "Movies": "Local multimedia playback.",
+    "Software LTD": "Software development planning.",
+    "Land & Energy UAB": "Infrastructure and energy planning.",
+    "Watchtower": "Historical evidence inspection.",
+    "Verification": "Project ZERO reference experiments.",
+    "Contact": "WaterFallsLT / CodeStrategySolutions."
+};
+
+/* 02. SOVEREIGN CODEX LABORATORY */
+
+function newState() {
+    return {
+        version: 0,
+        live: 1,
+        witness: true,
+        history: [],
+        receipts: new Map(),
+        events: []
+    };
+}
+
+let authority = newState();
+let localVersion = 0;
+let lastReceipt = null;
+let activeModule = "Aurora Shell";
+let activity = [];
+const notes = new Map();
+
+function snapshot(state) {
+    return {
+        version: state.version,
+        live: state.live,
+        witness: state.witness,
+        history: [...state.history]
+    };
+}
+
+function requestIdentity() {
+    return crypto.randomUUID();
+}
+
+function commit(state, request) {
+
+    const permitted = [
+        "restrict",
+        "normal",
+        "revoke",
+        "disconnect",
+        "connect"
+    ];
+
+    if (!permitted.includes(request.action)) {
+        return { result: "DENIED: unknown operation" };
+    }
+
+    if (state.receipts.has(request.id)) {
+        const previous = state.receipts.get(request.id);
+
+        if (previous.action !== request.action) {
+            return { result: "DENIED: identity conflict" };
+        }
+
+        return {
+            result: "HISTORICAL RECEIPT ONLY",
+            receipt: previous,
+            state: snapshot(state)
+        };
+    }
+
+    if (request.version !== state.version) {
+        return { result: "DENIED: stale client version" };
+    }
+
+    if (!state.witness &&
+        !["connect", "revoke"].includes(request.action)) {
+        return { result: "DENIED: witness unavailable" };
+    }
+
+    switch (request.action) {
+
+        case "restrict":
+
+            if (!state.live) {
+                return { result: "DENIED: authority revoked" };
+            }
+
+            const previousThree = state.history
+                .slice(-3)
+                .reduce((sum, value) => sum + value, 0);
+
+            if (previousThree >= 2) {
+                return {
+                    result: "DENIED: rolling-window limit"
+                };
+            }
+
+            state.history.push(1);
+            break;
+
+        case "normal":
+            state.history.push(0);
+            break;
+
+        case "revoke":
+            state.live = 0;
+            break;
+
+        case "disconnect":
+            state.witness = false;
+            break;
+
+        case "connect":
+            state.witness = true;
+            break;
+    }
+
+    state.version++;
+
+    const receipt = {
+        id: request.id,
+        action: request.action,
+        timestamp: new Date().toISOString(),
+        state: snapshot(state)
+    };
+
+    state.receipts.set(request.id, receipt);
+    state.events.push(receipt);
+
+    return {
+        result: "COMMITTED",
+        receipt,
+        state: snapshot(state)
+    };
+}
+
+/* 03. SCX WATCHTOWER */
+
+function log(message) {
+
+    activity.unshift(
+        new Date().toISOString() + " | " + message
+    );
+
+    activity = activity.slice(0, 150);
+
+    $("activity").textContent = activity.join("\n");
+}
+
+/* 04. CONTROL SPINE */
+
+function operation(action) {
+
+    const request = {
+        id: requestIdentity(),
+        action,
+        version: localVersion
+    };
+
+    const response = commit(authority, request);
+
+    if (response.result === "COMMITTED") {
+
+        localVersion = authority.version;
+
+        if (action === "restrict") {
+            lastReceipt = request;
+        }
+    }
+
+    log(response.result + " / " + action);
+    refresh();
+}
+
+function synchronize() {
+    localVersion = authority.version;
+    log("Client synchronized with simulated witness.");
+    refresh();
+}
+
+function restoreClient() {
+    localVersion = 0;
+    log("Client restored to V0. Authority history unchanged.");
+    refresh();
+}
+
+function replayReceipt() {
+
+    if (!lastReceipt) {
+        log("No historical receipt is available.");
+        return;
+    }
+
+    const response = commit(authority, lastReceipt);
+
+    log(response.result);
+    refresh();
+}
+
+/* 05. SYMMETRY ENGINE */
+
+function metric(label, value) {
+    const box = element("div", undefined, "metric");
+    box.append(
+        element("span", label),
+        element("strong", String(value))
+    );
+    return box;
+}
+
+function updateMetrics() {
+
+    $("metrics").replaceChildren(
+        metric(
+            "Authority",
+            authority.live ? "ACTIVE" : "REVOKED"
+        ),
+        metric(
+            "Witness simulation",
+            authority.witness ? "ONLINE" : "OFFLINE"
+        ),
+        metric("Historical version", "V" + authority.version),
+        metric("Client version", "V" + localVersion),
+        metric(
+            "Restrictions / 4 periods",
+            authority.history.slice(-4)
+                .reduce((a, b) => a + b, 0) + " / 2"
+        ),
+        metric("Physical hardware", "DISCONNECTED")
+    );
+}
+
+function button(label, callback, className) {
+
+    const node = element("button", label, className);
+
+    node.type = "button";
+
+    node.addEventListener("click", async () => {
+        try {
+            await callback();
+        } catch (error) {
+            log("ERROR: " + error.message);
+        }
+    });
+
+    return node;
+}
+
+function panel(title, description) {
+
+    const box = element("section", undefined, "panel");
+
+    box.append(element("h2", title));
+
+    if (description) {
+        box.append(element("p", description));
+    }
+
+    $("workspace").append(box);
+
+    return box;
+}
+
+function actionRow(parent, definitions) {
+
+    const row = element("div", undefined, "actions");
+
+    for (const [label, callback, style] of definitions) {
+        row.append(button(label, callback, style));
+    }
+
+    parent.append(row);
+}
+
+function refresh() {
+    updateMetrics();
+
+    if ([
+        "SCX Authority",
+        "Control Spine",
+        "Harness Core",
+        "Temporal Mirror"
+    ].includes(activeModule)) {
+        render(activeModule);
+    }
+}
+
+/* 06. TEMPORAL MIRROR MEMORY */
+
+function showPeriods(parent) {
+
+    const row = element("div", undefined, "periods");
+
+    const history = authority.history.slice(-4);
+
+    while (history.length < 4) history.unshift(-1);
+
+    for (const value of history) {
+
+        const box = element(
+            "div",
+            undefined,
+            "period " + (
+                value === 1 ? "restricted" :
+                value === 0 ? "normal" : ""
+            )
+        );
+
+        box.append(
+            element("strong", value < 0 ? "—" : value),
+            element(
+                "span",
+                value === 1 ? "Restricted" :
+                value === 0 ? "Normal" : "Unused"
+            )
+        );
+
+        row.append(box);
+    }
+
+    parent.append(row);
+}
+
+function authorityPanel() {
+
+    const box = panel(
+        "SCX Authority Laboratory",
+        "Maximum two granted restrictions within four " +
+        "operational periods. This is an in-memory model."
+    );
+
+    showPeriods(box);
+
+    actionRow(box, [
+        ["Request restriction", () => operation("restrict")],
+        ["Normal period", () => operation("normal")],
+        [
+            "Revoke authority",
+            () => {
+                if (confirm("Revoke this laboratory authority?")) {
+                    operation("revoke");
+                }
+            },
+            "danger"
+        ],
+        ["Disconnect witness", () => operation("disconnect")],
+        ["Reconnect witness", () => operation("connect")],
+        ["Restore client V0", restoreClient],
+        ["Synchronize", synchronize],
+        ["Replay receipt", replayReceipt]
+    ]);
+
+    const memory = element(
+        "pre",
+        JSON.stringify(snapshot(authority), null, 2)
+    );
+
+    box.append(memory);
+}
+
+/* 07. SOVEREIGN ARK */
+
+function download(filename, content, type = "text/plain") {
+
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function evidence() {
+    return {
+        classification: "BROWSER SIMULATION ONLY",
+        programme: "Project ZERO",
+        edition: "Aurora Evolution / GitHub",
+        exported: new Date().toISOString(),
+        state: snapshot(authority),
+        events: authority.events
+    };
+}
+
+function exportEvidence() {
+    download(
+        "TerenceOS-evidence.json",
+        JSON.stringify(evidence(), null, 2),
+        "application/json"
+    );
+
+    log("Simulation evidence exported.");
+}
+
+/* 08. POLYGLYPH INFORMATION LAB */
+
+async function sha256(text) {
+
+    const bytes = new TextEncoder().encode(text);
+
+    const hash = await crypto.subtle.digest("SHA-256", bytes);
+
+    return Array.from(new Uint8Array(hash))
+        .map(value => value.toString(16).padStart(2, "0"))
+        .join("");
+}
+
+function digestPanel() {
+
+    const box = panel(
+        "Information Fingerprint Laboratory",
+        "SHA-256 hashing. This is not encryption or the " +
+        "complete PolyGlyph cryptographic research system."
+    );
+
+    const input = element("textarea");
+    input.setAttribute("aria-label", "Information to hash");
+
+    const output = element("pre", "Awaiting input.");
+
+    box.append(
+        input,
+        button("Compute SHA-256", async () => {
+            output.textContent = await sha256(input.value);
+            log("Local information fingerprint generated.");
+        }),
+        output
+    );
+}
+
+/* 09. META-COMPUTER */
+
+const environments = {
+    "Alpine Linux":
+        "https://copy.sh/v86/?profile=alpine",
+
+    "Debian WebVM":
+        "https://webvm.io/",
+
+    "Windows 98":
+        "https://copy.sh/v86/?profile=windows98",
+
+    "FreeDOS":
+        "https://copy.sh/v86/?profile=freedos",
+
+    "KolibriOS":
+        "https://copy.sh/v86/?profile=kolibrios",
+
+    "JupyterLite":
+        "https://jupyterlite.github.io/demo/repl/index.html",
+
+    "VS Code Web":
+        "https://vscode.dev/",
+
+    "StackBlitz":
+        "https://stackblitz.com/",
+
+    "Babylon Sandbox":
+        "https://sandbox.babylonjs.com/",
+
+    "GDevelop":
+        "https://editor.gdevelop.io/"
+};
+
+function launchers() {
+
+    const box = panel(
+        "Computing Environments",
+        "External services require explicit confirmation. " +
+        "Their availability and isolation are not verified."
+    );
+
+    const row = element("div", undefined, "actions");
+
+    for (const [name, url] of Object.entries(environments)) {
+
+        const anchor = element("a", name, "launch");
+
+        anchor.href = url;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+
+        anchor.addEventListener("click", event => {
+
+            if (!confirm(
+                "Open an external computing service: " + name + "?"
+            )) {
+                event.preventDefault();
+            }
+        });
+
+        row.append(anchor);
+    }
+
+    box.append(row);
+}
+
+/* 10. MODEL C / FLUID LAB / DEVELOPMENT */
+
+function draftWorkspace(name) {
+
+    const box = panel(
+        name,
+        "Draft, inspect and export proposals. " +
+        "No AI or arbitrary command execution is connected."
+    );
+
+    const editor = element("textarea");
+
+    editor.setAttribute("aria-label", name + " editor");
+    editor.value = notes.get(name) || "";
+
+    editor.addEventListener("input", () => {
+        notes.set(name, editor.value);
+    });
+
+    box.append(editor);
+
+    actionRow(box, [
+        [
+            "Export draft",
+            () => download(
+                name.replace(/[^a-z0-9]+/gi, "-") + ".txt",
+                editor.value
+            )
+        ],
+        [
+            "Clear draft",
+            () => {
+                if (confirm("Clear this draft?")) {
+                    editor.value = "";
+                    notes.set(name, "");
+                }
+            }
+        ]
+    ]);
+}
+
+/* 11. WIDGETS HUB */
+
+function widgets() {
+
+    const box = panel(
+        "Local Calculator",
+        "Arithmetic performed entirely within your browser."
+    );
+
+    const a = element("input");
+    const b = element("input");
+
+    a.type = b.type = "number";
+
+    a.setAttribute("aria-label", "First number");
+    b.setAttribute("aria-label", "Second number");
+
+    a.placeholder = "First number";
+    b.placeholder = "Second number";
+
+    const output = element("pre", "Result");
+
+    function calculate(operator) {
+
+        if (a.value === "" || b.value === "") {
+            output.textContent = "Enter both numbers.";
+            return;
+        }
+
+        const x = Number(a.value);
+        const y = Number(b.value);
+
+        const operations = {
+            add: () => x + y,
+            subtract: () => x - y,
+            multiply: () => x * y,
+            divide: () => y === 0 ?
+                "Division by zero is undefined." : x / y
+        };
+
+        output.textContent = String(operations[operator]());
+    }
+
+    box.append(a, b);
+
+    actionRow(box, [
+        ["Add", () => calculate("add")],
+        ["Subtract", () => calculate("subtract")],
+        ["Multiply", () => calculate("multiply")],
+        ["Divide", () => calculate("divide")]
+    ]);
+
+    box.append(output);
+
+    draftWorkspace("Local Notepad");
+}
+
+/* 12. MEDIA ENVIRONMENT */
+
+let mediaURL = null;
+
+function movies() {
+
+    const box = panel(
+        "Local Multimedia",
+        "Select a video from your computer. No upload occurs."
+    );
+
+    const input = element("input");
+    const video = element("video");
+
+    input.type = "file";
+    input.accept = "video/*";
+
+    input.setAttribute("aria-label", "Choose local video");
+
+    video.controls = true;
+
+    input.addEventListener("change", () => {
+
+        if (mediaURL) URL.revokeObjectURL(mediaURL);
+
+        if (input.files[0]) {
+            mediaURL = URL.createObjectURL(input.files[0]);
+            video.src = mediaURL;
+        }
+    });
+
+    box.append(input, video);
+}
+
+/* 13. PROJECT ZERO VERIFICATION */
+
+function verifyReplay() {
+
+    const test = newState();
+
+    const first = {
+        id: requestIdentity(),
+        action: "restrict",
+        version: 0
+    };
+
+    commit(test, first);
+
+    commit(test, {
+        id: requestIdentity(),
+        action: "normal",
+        version: 1
+    });
+
+    commit(test, {
+        id: requestIdentity(),
+        action: "revoke",
+        version: 2
+    });
+
+    const replay = commit(test, first);
+
+    const passed =
+        test.version === 3 &&
+        test.live === 0 &&
+        JSON.stringify(test.history) === "[1,0]" &&
+        replay.result === "HISTORICAL RECEIPT ONLY";
+
+    return {
+        test: "Historical receipt replay",
+        result: passed ? "PASS" : "FAIL",
+        version: test.version,
+        live: test.live,
+        history: test.history,
+        replay: replay.result
+    };
+}
+
+function runTests() {
+
+    const results = [];
+
+    function test(name, callback) {
+        try {
+            results.push({
+                name,
+                result: callback() ? "PASS" : "FAIL"
+            });
+        } catch (error) {
+            results.push({
+                name,
+                result: "ERROR",
+                error: error.message
+            });
+        }
+    }
+
+    function apply(state, action, version = state.version) {
+        return commit(state, {
+            id: requestIdentity(),
+            action,
+            version
+        });
+    }
+
+    test("Rolling-window restriction", () => {
+
+        const state = newState();
+
+        return (
+            apply(state, "restrict").result === "COMMITTED" &&
+            apply(state, "restrict").result === "COMMITTED" &&
+            apply(state, "restrict").result.startsWith("DENIED")
+        );
+    });
+
+    test("Authority revocation", () => {
+
+        const state = newState();
+
+        apply(state, "revoke");
+
+        return apply(state, "restrict")
+            .result.startsWith("DENIED");
+    });
+
+    test("Stale client rejection", () => {
+
+        const state = newState();
+
+        apply(state, "normal");
+
+        return apply(state, "restrict", 0)
+            .result.startsWith("DENIED");
+    });
+
+    test("Witness disconnection", () => {
+
+        const state = newState();
+
+        apply(state, "disconnect");
+
+        return apply(state, "restrict")
+            .result.startsWith("DENIED");
+    });
+
+    test("Historical receipt replay", () => {
+        return verifyReplay().result === "PASS";
+    });
+
+    test("Duplicate commitment prevention", () => {
+
+        const state = newState();
+
+        const request = {
+            id: requestIdentity(),
+            version: 0,
+            action: "restrict"
+        };
+
+        commit(state, request);
+        commit(state, request);
+
+        return state.version === 1 &&
+            state.history.length === 1;
+    });
+
+    return {
+        classification: "Browser reference tests",
+        passed: results.filter(x => x.result === "PASS").length,
+        total: results.length,
+        results
+    };
+}
+
+function verificationPanel() {
+
+    const box = panel(
+        "Project ZERO Verification Centre",
+        "Experiments use disposable in-memory state. " +
+        "Your active laboratory is not modified."
+    );
+
+    const output = element("pre", "Awaiting experiment.");
+
+    actionRow(box, [
+        [
+            "Run historical replay",
+            () => {
+                output.textContent =
+                    JSON.stringify(verifyReplay(), null, 2);
+                log("Historical replay experiment completed.");
+            }
+        ],
+        [
+            "Run browser regression tests",
+            () => {
+                output.textContent =
+                    JSON.stringify(runTests(), null, 2);
+                log("Browser regression suite completed.");
+            }
+        ]
+    ]);
+
+    box.append(output);
+}
+
+/* 14. AURORA APPLICATION ROUTER */
+
+function render(name) {
+
+    if (!Object.hasOwn(modules, name)) return;
+
+    activeModule = name;
+
+    $("heading").textContent = name;
+    $("description").textContent = modules[name];
+    $("workspace").replaceChildren();
+
+    if (mediaURL) {
+        URL.revokeObjectURL(mediaURL);
+        mediaURL = null;
+    }
+
+    for (const item of $("navigation").children) {
+        item.setAttribute(
+            "aria-current",
+            item.textContent === name ? "page" : "false"
+        );
+    }
+
+    switch (name) {
+
+        case "Aurora Shell": {
+
+            const grid = element("div", undefined, "grid");
+
+            for (const [title, description]
+                of Object.entries(modules).slice(1)) {
+
+                const card = element(
+                    "section",
+                    undefined,
+                    "panel"
+                );
+
+                card.append(
+                    element("h2", title),
+                    element("p", description),
+                    button("Open module", () => render(title))
+                );
+
+                grid.append(card);
+            }
+
+            $("workspace").append(grid);
+            break;
+        }
+
+        case "SCX Authority":
+        case "Control Spine":
+        case "Harness Core":
+        case "Temporal Mirror":
+            authorityPanel();
+            break;
+
+        case "Meta-Computer":
+            launchers();
+            break;
+
+        case "VS Code Nest":
+            draftWorkspace("Source Code Editor");
+            launchers();
+            break;
+
+        case "PolyGlyph":
+        case "Mining Lab":
+            digestPanel();
+            break;
+
+        case "Sovereign Ark":
+        case "Watchtower": {
+
+            const box = panel(
+                "Historical Evidence Register",
+                "Simulation evidence is inspectable and exportable. " +
+                "It is not independently authenticated."
+            );
+
+            const output = element(
+                "pre",
+                JSON.stringify(evidence(), null, 2)
+            );
+
+            actionRow(box, [
+                [
+                    "Refresh evidence",
+                    () => {
+                        output.textContent =
+                            JSON.stringify(evidence(), null, 2);
+                    }
+                ],
+                ["Export evidence", exportEvidence]
+            ]);
+
+            box.append(output);
+            break;
+        }
+
+        case "Model C":
+        case "Fluid Lab":
+        case "Software LTD":
+        case "Land & Energy UAB":
+            draftWorkspace(name);
+            break;
+
+        case "Widgets Hub":
+            widgets();
+            break;
+
+        case "Movies":
+            movies();
+            break;
+
+        case "Verification":
+            verificationPanel();
+            break;
+
+        case "Aurora Bridge-IT":
+            panel(
+                "Communications Boundary",
+                "No remote nodes or trusted communications " +
+                "services are connected in this edition."
+            );
+            break;
+
+        case "Real Flipper":
+            panel(
+                "Hardware Boundary",
+                "Firmware commands and physical device " +
+                "connections are deliberately disabled."
+            );
+            break;
+
+        case "Contact":
+            panel(
+                "Project Attribution",
+                "WaterFallsLT / CodeStrategySolutions"
+            );
+            break;
+    }
+
+    updateMetrics();
+}
+
+/* 15. SYSTEM BOOT */
+
+function boot() {
+
+    for (const name of Object.keys(modules)) {
+        $("navigation").append(
+            button(name, () => render(name))
+        );
+    }
+
+    $("navigation").append(
+        button("Fullscreen", async () => {
+
+            if (document.fullscreenElement) {
+                await document.exitFullscreen();
+            } else {
+                await document.documentElement.requestFullscreen();
+            }
+        })
+    );
+
+    $("navigation").append(
+        button("New laboratory", () => {
+
+            if (!confirm(
+                "Discard the current simulation and start " +
+                "a new independent laboratory?"
+            )) return;
+
+            authority = newState();
+            localVersion = 0;
+            lastReceipt = null;
+
+            log("New simulation created.");
+
+            render(activeModule);
+        })
+    );
+
+    render("Aurora Shell");
+
+    log("TERENCEOS boot complete.");
+    log("Aurora Shell initialized.");
+    log("Symmetry Engine initialized.");
+    log("SCX browser laboratory initialized.");
+    log("Temporal Mirror simulation initialized.");
+    log("Physical hardware disconnected.");
+    log("Project ZERO V012 remains unchanged.");
+}
+
+boot();
+
+</script>
+</body>
+</html>
