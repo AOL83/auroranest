@@ -1,0 +1,16 @@
+services:
+  aurora-browser:
+    build: ./browser-runtime
+    ports:
+      - "127.0.0.1:8766:8080"
+    shm_size: 1gb
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./index.html:/workspace/index.html:ro
+      - browser-home:/home/aurora
+    restart: "no"
+volumes:
+  browser-home:
