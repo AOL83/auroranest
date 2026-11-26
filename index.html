@@ -1668,5 +1668,31 @@ f.before(bar);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
+
+<script>
+/* A004: explicit guest networking and modern host web access */
+(function(){
+function boot(){
+for(const id of ["vmFrame","controlVmFrame"]){
+ const f=document.getElementById(id),bar=document.getElementById(id+"-a003");
+ if(!f||!bar||document.getElementById(id+"-network"))continue;
+ const box=document.createElement("div");box.id=id+"-network";box.className="a003-vm-toolbar";
+ const note=document.createElement("p");note.style.cssText="flex-basis:100%;margin:0;color:#cbd5e1;font-size:14px";note.textContent="Guest networking is unverified. Windows 98 cannot reliably render modern HTTPS sites. Host Google opens outside the guest.";
+ const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.className="fullscreen-btn";b.textContent=label;b.onclick=fn;box.append(b)};
+ const input=document.createElement("input");input.type="search";input.placeholder="Search Google (host browser)";input.setAttribute("aria-label","Google search query");
+ const search=()=>{const u=new URL("https://www.google.com/search");u.searchParams.set("q",input.value);window.open(input.value.trim()?u.href:"https://www.google.com/","_blank","noopener,noreferrer")};
+ input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();search()}});
+ box.append(input);add("Google — modern web",search);
+ const relay=document.createElement("input");relay.type="url";relay.placeholder="wss://your-private-relay/";relay.setAttribute("aria-label","Private v86 relay URL");box.append(relay);
+ function connect(mode){try{const u=new URL(f.src);if(u.origin!=="https://copy.sh"||!u.pathname.startsWith("/v86/"))throw Error("Select a v86 guest first.");if(!confirm("Restart guest with "+mode+" networking? Save guest state first. A public relay can observe unencrypted traffic; never send credentials."))return;u.searchParams.set("relay_url",mode);f.src=u.href;note.textContent="Requested guest backend: "+mode+". Connection not verified. Test http://neverssl.com inside guest; modern HTTPS may still fail."}catch(e){note.textContent=e.message}}
+ add("Public relay — test",()=>connect("wss://relay.widgetry.org/"));
+ add("Private relay",()=>{try{const u=new URL(relay.value);if(!["wss:","wisps:"].includes(u.protocol)||u.username||u.password||u.hash)throw Error("Enter a secure relay URL without credentials.");connect(u.href)}catch(e){note.textContent=e.message}});
+ add("Isolated guest network",()=>connect("inbrowser"));
+ box.append(note);bar.after(box);
+}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
 </body>
 </html>
