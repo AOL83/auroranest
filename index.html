@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  <title>TerenceOS | Aurora Evolution A006</title>
+  <title>TerenceOS | Aurora Evolution A007</title>
   <style>
     /* ========== YOUR EXISTING STYLES (unchanged) ========== */
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -781,8 +781,8 @@
   const toolUrls = {
     alpine: 'https://copy.sh/v86/?profile=alpine',
     debian: 'https://webvm.io/?autostart=true',
-    archlinux: 'https://copy.sh/v86/?profile=archlinux&relay_url=wisps%3A%2F%2Fwisp.mercurywork.shop%2Fv86%2F&m=1024',
-    win98: 'https://copy.sh/v86/?profile=windows98&relay_url=wisps%3A%2F%2Fwisp.mercurywork.shop%2Fv86%2F',
+    archlinux: 'https://copy.sh/v86/?profile=archlinux-boot&relay_url=wisps%3A%2F%2Fwisp.mercurywork.shop%2Fv86%2F&m=1024',
+    win98: 'https://copy.sh/v86/?profile=windows98&relay_url=wss%3A%2F%2Frelay.widgetry.org%2F',
     freedos: 'https://copy.sh/v86/?profile=freedos',
     kolibri: 'https://copy.sh/v86/?profile=kolibrios',
     jupyter: 'https://jupyterlite.github.io/demo/repl/index.html?kernel=python&toolbar=1',
@@ -1674,24 +1674,27 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script>
 
 <script>
-/* A006: v86 guest networking — no external Google shortcut */
+/* A007 — guest networking and transport diagnostics */
 (function(){
- const WISP="wisps://wisp.mercurywork.shop/v86/", RELAY="wss://relay.widgetry.org/";
- function buildURL(src,mode){const u=new URL(src,location.href);if(u.origin!=="https://copy.sh"||!u.pathname.startsWith("/v86/"))throw Error("Choose a v86 guest first.");u.searchParams.set("relay_url",mode);return u.href;}
- function boot(){
- for(const id of ["vmFrame","controlVmFrame"]){
+ const WISP="wisps://wisp.mercurywork.shop/v86/", ETHERNET="wss://relay.widgetry.org/";
+ function guestURL(src,mode,boot){const u=new URL(src,location.href);if(u.origin!=="https://copy.sh"||!u.pathname.startsWith("/v86/"))throw Error("Choose a v86 guest first.");if(mode!==null)u.searchParams.set("relay_url",mode);const profile=u.searchParams.get("profile");if(boot!==null&&["windows98","windows98-boot","archlinux","archlinux-boot"].includes(profile))u.searchParams.set("profile",profile.replace(/-boot$/,"")+(boot?"-boot":""));return u;}
+ function probe(mode,report){let url;try{url=new URL(mode.replace(/^wisps:/,"wss:"));if(url.protocol!=="wss:")throw Error("Select a secure WebSocket relay first.");}catch(e){report(e.message);return;}let socket,done=false,timer;const finish=(message)=>{if(done)return;done=true;clearTimeout(timer);report(message);if(socket&&socket.readyState<2)socket.close();};try{socket=new WebSocket(url.href);timer=setTimeout(()=>finish("Relay handshake timed out (8 seconds). Guest internet is not verified."),8000);socket.onopen=()=>finish("Relay WebSocket accepted connection. This does NOT establish guest DHCP, DNS or internet access.");socket.onerror=()=>finish("Relay handshake failed. Try another backend or a trusted private relay.");socket.onclose=()=>finish("Relay closed before handshake completed.");}catch(e){finish(e.message);}}
+ function boot(){for(const id of ["vmFrame","controlVmFrame"]){
  const f=document.getElementById(id),bar=document.getElementById(id+"-a003");if(!f||!bar)continue;
  const box=document.createElement("div");box.className="a003-vm-toolbar";box.id=id+"-network";
  const note=document.createElement("p");note.setAttribute("role","status");note.style.cssText="flex-basis:100%;color:#e2e8f0;font-size:15px";
- const info=()=>{let u=new URL(f.src,location.href);let profile=u.searchParams.get("profile");note.textContent=profile==="windows98"?"Windows 98: after boot, double-click networking.bat on the guest desktop, then test http://neverssl.com in Internet Explorer. Modern Google HTTPS may not work in IE5.":profile==="archlinux"?"Arch Linux: start the graphical desktop (startx if at a shell), then launch Firefox from its menu or terminal. Enter https://www.google.com inside Firefox. Guest connectivity is not yet verified.":"Choose a v86 guest and a network backend. Public relays are third-party services; do not use sensitive data.";};
- const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.className="fullscreen-btn";b.textContent=label;b.onclick=()=>{try{fn()}catch(e){note.textContent=e.message}};box.append(b)};
- const input=document.createElement("input");input.type="url";input.className="url-input";input.placeholder="wss://your-private-relay/";input.setAttribute("aria-label","Private v86 relay");
- function connect(mode){const url=buildURL(f.src,mode);if(!confirm("Restart guest with selected networking backend? Save guest state first. Public relays are not trusted for private data."))return;f.src=url;note.textContent="Guest networking requested; not verified.";}
- add("WISP internet",()=>connect(WISP));add("Public Ethernet relay",()=>connect(RELAY));add("Browser fetch (HTTP / CORS limited)",()=>connect("fetch"));add("Isolated guest network",()=>connect("inbrowser"));
- box.append(input);add("Private relay",()=>{const u=new URL(input.value);if(!["wss:","wisps:"].includes(u.protocol)||u.username||u.password||u.hash)throw Error("Use a secure relay URL without embedded credentials.");connect(u.href)});
- box.append(note);bar.after(box);f.addEventListener("load",info);info();
- }
- }
+ const status=document.createElement("p");status.setAttribute("role","status");status.style.cssText="flex-basis:100%;color:#f4dda0;font-size:15px";
+ const report=m=>status.textContent=m;
+ const info=()=>{const u=new URL(f.src,location.href),p=u.searchParams.get("profile")||"";note.textContent="Guest: "+(p||"external environment")+" | Backend: "+(u.searchParams.get("relay_url")||"upstream default")+". "+(p.startsWith("windows98")?"Windows 98: initialise TCP/IP in the guest (networking.bat if present, or winipcfg → select Ethernet adapter → Renew). Test http://neverssl.com. IE5 cannot reliably render modern Google.":p.startsWith("archlinux")?"Linux: check ip addr and ip route; test getent hosts www.google.com and curl -I https://www.google.com. Start X with startx if needed and open Firefox inside the guest.":"Select a v86 guest for networking.");};
+ const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.className="fullscreen-btn";b.textContent=label;b.onclick=()=>{try{fn()}catch(e){report(e.message)}};box.append(b)};
+ function connect(mode,cold=null){const u=guestURL(f.src,mode,cold);if(!confirm("Restart this guest? Save guest state first. Public relay traffic is not private."))return;f.src=u.href;info();report("Guest restart requested. Internet not verified.");}
+ add("WISP internet",()=>connect(WISP));add("Public Ethernet relay",()=>connect(ETHERNET));add("Browser fetch (HTTP / CORS limited)",()=>connect("fetch"));add("Isolated guest network",()=>connect("inbrowser"));
+ add("Cold boot — initialise guest hardware",()=>connect(null,true));add("Saved-state boot",()=>connect(null,false));
+ const input=document.createElement("input");input.type="url";input.className="url-input";input.placeholder="wss://your-private-relay/";input.setAttribute("aria-label","Private v86 relay");box.append(input);
+ add("Private relay",()=>{const u=new URL(input.value);if(!["wss:","wisps:"].includes(u.protocol)||u.username||u.password||u.hash)throw Error("Use secure relay without credentials.");connect(u.href)});
+ add("Test relay handshake",()=>{const u=guestURL(f.src,null,null);report("Testing transport only…");probe(u.searchParams.get("relay_url")||ETHERNET,report)});
+ box.append(note,status);bar.after(box);f.addEventListener("load",info);info();
+ }}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
