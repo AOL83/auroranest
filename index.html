@@ -1694,5 +1694,30 @@ for(const id of ["vmFrame","controlVmFrame"]){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
+
+<script>
+/* A005: actual internal Firefox desktop, local runtime only */
+(function(){
+function boot(){
+for(const id of ["vmFrame","controlVmFrame"]){
+ const f=document.getElementById(id),bar=document.getElementById(id+"-a003");
+ if(!f||!bar||document.getElementById(id+"-firefox"))continue;
+ const b=document.createElement("button");b.type="button";b.id=id+"-firefox";b.className="fullscreen-btn";b.textContent="🌐 Internal Firefox";
+ const status=document.createElement("span");status.setAttribute("role","status");status.style.color="#cbd5e1";
+ b.onclick=()=>{
+ if(!["localhost","127.0.0.1"].includes(location.hostname)||location.port!=="8766"){
+ status.textContent="Internal Firefox requires the local TerenceOS runtime. See BROWSER-RUNTIME.md in the repository. No external browser tab opened.";return;
+ }
+ f.src="/browser/vnc.html?autoconnect=1&resize=scale&path=websockify";
+ status.textContent="Connecting to local Linux Firefox desktop…";
+ };
+ bar.append(b,status);
+ const network=document.getElementById(id+"-network");
+ if(network){const old=[...network.querySelectorAll("button")].find(x=>x.textContent==="Google — modern web");if(old){old.textContent="Google — external host shortcut";old.title="Not part of the virtual computer";}}
+}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
 </body>
 </html>
